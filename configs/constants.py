@@ -33,3 +33,5 @@ YP_BINS_PER_SEMITONE = 3
 YON_BINS_PER_SEMITONE = 1 # Y_o and Y_n must share a resolution because the onset branch concatenates Y_n with its own features
 NOTE_GRID_TOTAL_BINS = SEMITONES * YON_BINS_PER_SEMITONE
 CONTOUR_GRID_TOTAL_BINS = SEMITONES * YP_BINS_PER_SEMITONE
+
+TARGET_HOME = os.path.join(os.path.dirname(__file__), "..", "targets")
