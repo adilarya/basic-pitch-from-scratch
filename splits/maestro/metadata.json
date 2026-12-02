@@ -1,0 +1,7 @@
+{
+    "version": "2.0.0",
+    "partial_download": [
+        "all"
+    ],
+    "split_level": "track"
+}

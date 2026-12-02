@@ -1,0 +1,13 @@
+{
+    "version": "1.1.0",
+    "partial_download": [
+        "annotations",
+        "audio_mic"
+    ],
+    "test_players": [
+        "05"
+    ],
+    "split_level": "track",
+    "validation_split": 0.05,
+    "seed": 42
+}
