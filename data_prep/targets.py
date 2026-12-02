@@ -13,6 +13,7 @@ from data_prep import parse_guitarset, parse_maestro, parse_slakh
 import mirdata
 from tqdm import tqdm
 import argparse
+import logging
 
 PARSE = {"guitarset": parse_guitarset, 
          "maestro": parse_maestro,
@@ -138,6 +139,8 @@ def main() :
 
     dataset = args.dataset
     force = args.force
+
+    logging.basicConfig(level=logging.ERROR) # ignores warnings for cleaner output
     cache_targets(dataset, force)
 
 if __name__ == "__main__" :
