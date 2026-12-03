@@ -20,15 +20,15 @@ def parse_track(ds, track_id) :
     # since this file runs in a loop with tqdm; if regular printing,
     # then it breaks the loop. mainly aesthetics.
 
-    if not os.path.exists(track.metadata_path) :
+    if track.metadata_path is None or not os.path.exists(track.metadata_path) :
         tqdm.write(f"Missing metadata_path: {track_id}")
         return None
     
-    if not os.path.exists(info["audio_path"]) :
+    if info["audio_path"] is None or not os.path.exists(info["audio_path"]) :
         tqdm.write(f"Missing audio_path: {track_id}")
         return None
 
-    if not os.path.exists(track.midi_path) :
+    if track.midi_path is None or not os.path.exists(track.midi_path) :
         tqdm.write(f"Missing midi_path: {track_id}")
         return None
 
