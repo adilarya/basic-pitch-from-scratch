@@ -19,7 +19,7 @@ def parse_track(ds, track_id) :
 
     # audio file check
     if not os.path.exists(info["audio_path"]) :
-        print("Missing audio_path:", track_id)
+        tqdm.write(f"Missing audio_path: {track_id}")
         return None
 
     # reference check rejects audios greater than 15 minutes or 15 * 60 seconds
@@ -32,13 +32,13 @@ def parse_track(ds, track_id) :
         return None
 
     if not os.path.exists(track.midi_path) :
-        print("Missing MIDI:", track_id)
+        tqdm.write(f"Missing midi_path: {track_id}")
         return None
 
     info["notes"] = track.notes
 
     if info["notes"] is None or info["notes"].intervals.shape[0] == 0 :
-        print("Missing notes:", track_id)
+        tqdm.write(f"Missing notes: {track_id}")
         return None
     
     info["contours"] = None
