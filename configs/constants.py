@@ -36,3 +36,8 @@ CONTOUR_GRID_TOTAL_BINS = SEMITONES * YP_BINS_PER_SEMITONE
 
 TARGET_HOME = os.path.join(os.path.dirname(__file__), "..", "targets")
 MAESTRO_TIME_LIMIT = 900 # seconds; 15 * 60
+
+# for the pipeline, must have certain values
+CLIP_SECONDS = 2 # this is the same as reference; number of seconds per clip to extract
+CLIP_SAMPLES = CLIP_SECONDS * SAMPLE_RATE - HOP_LENGTH # number of seconds minus 1 hop
+CLIP_FRAMES = CLIP_SAMPLES // HOP_LENGTH + 1 # same formula as get_frame_count()
