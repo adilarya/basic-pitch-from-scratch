@@ -51,5 +51,7 @@ TRAIN_SEED = 67 # random number; funny
 # for the training generator
 TRAIN_WINDOWS_PER_TRACK = 20 # from the reference
 
-
+# for validation generators
+VAL_SEED = 167 # random
 VAL_WINDOWS_PER_TRACK = 5 # from reference
+VAL_STEPS = 10 # from reference
