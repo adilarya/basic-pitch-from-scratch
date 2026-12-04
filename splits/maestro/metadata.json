@@ -3,5 +3,6 @@
     "partial_download": [
         "all"
     ],
-    "split_level": "track"
+    "split_level": "track",
+    "sampling_weight": 5
 }

@@ -9,5 +9,6 @@
     ],
     "split_level": "track",
     "validation_split": 0.05,
-    "seed": 42
+    "seed": 42,
+    "sampling_weight": 2
 }

@@ -12,13 +12,16 @@ DATASETS = { # key is the dataset name, value is a dictionary with the version a
                    "test_players": ["05"], # required since guitarset does not have a predefined split
                    "split_level": "track", 
                    "validation_split": 0.05, # follows the paper's choice for the validation split size
-                   "seed": 42}, 
+                   "seed": 42,
+                   "sampling_weight": 2}, 
     "maestro" : {"version": "2.0.0", 
                  "partial_download": ["all"], 
-                 "split_level": "track"},
+                 "split_level": "track",
+                 "sampling_weight": 5},
     "slakh" : {"version": "2100-redux", 
                "partial_download": ["2100-redux"],
-               "split_level": "track"}
+               "split_level": "track",
+               "sampling_weight": 2} # how often the datasets are chosen, compared to 5 and 2; from reference
 }
 DATA_HOME = os.path.join(os.path.dirname(__file__), "..", "data") # path to the data folder
 SPLIT_HOME = os.path.join(os.path.dirname(__file__), "..", "splits") # path to the splits folder
@@ -44,3 +47,9 @@ CLIP_FRAMES = CLIP_SAMPLES // HOP_LENGTH + 1 # same formula as get_frame_count()
 
 # now for making the examples
 TRAIN_SEED = 67 # random number; funny
+
+# for the training generator
+TRAIN_WINDOWS_PER_TRACK = 20 # from the reference
+
+
+VAL_WINDOWS_PER_TRACK = 5 # from reference

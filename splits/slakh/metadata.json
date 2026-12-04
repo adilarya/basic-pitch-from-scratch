@@ -3,5 +3,6 @@
     "partial_download": [
         "2100-redux"
     ],
-    "split_level": "track"
+    "split_level": "track",
+    "sampling_weight": 2
 }
