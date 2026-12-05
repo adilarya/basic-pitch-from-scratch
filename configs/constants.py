@@ -13,19 +13,19 @@ DATASETS = { # key is the dataset name, value is a dictionary with the version a
                    "test_players": ["05"], # required since guitarset does not have a predefined split
                    "split_level": "track", 
                    "validation_split": 0.05, # follows the paper's choice for the validation split size
-                   "seed": 42,
-                   "sampling_weight": 2}, 
+                   "seed": 42}, 
     "maestro" : {"version": "2.0.0", 
                  "partial_download": ["all"], 
-                 "split_level": "track",
-                 "sampling_weight": 5},
+                 "split_level": "track"},
     "slakh" : {"version": "2100-redux", 
                "partial_download": ["2100-redux"],
-               "split_level": "track",
-               "sampling_weight": 2} # how often the datasets are chosen, compared to 5 and 2; from reference
+               "split_level": "track"} 
 }
+
 DATA_HOME = os.path.join(os.path.dirname(__file__), "..", "data") # path to the data folder
 SPLIT_HOME = os.path.join(os.path.dirname(__file__), "..", "splits") # path to the splits folder
+TARGET_HOME = os.path.join(os.path.dirname(__file__), "..", "targets")
+RUNS_HOME = os.path.join(os.path.dirname(__file__), "..", "runs") # for the saved weights, configs, etc.
 
 # related to computing targets
 SAMPLE_RATE = 22050 # Hz
@@ -38,24 +38,12 @@ YON_BINS_PER_SEMITONE = 1 # Y_o and Y_n must share a resolution because the onse
 NOTE_GRID_TOTAL_BINS = SEMITONES * YON_BINS_PER_SEMITONE
 CONTOUR_GRID_TOTAL_BINS = SEMITONES * YP_BINS_PER_SEMITONE
 
-TARGET_HOME = os.path.join(os.path.dirname(__file__), "..", "targets")
 MAESTRO_TIME_LIMIT = 900 # seconds; 15 * 60
 
 # for the pipeline, must have certain values
 CLIP_SECONDS = 2 # this is the same as reference; number of seconds per clip to extract
 CLIP_SAMPLES = CLIP_SECONDS * SAMPLE_RATE - HOP_LENGTH # number of seconds minus 1 hop
 CLIP_FRAMES = CLIP_SAMPLES // HOP_LENGTH + 1 # same formula as get_frame_count()
-
-# now for making the examples
-TRAIN_SEED = 67 # random number; funny
-
-# for the training generator
-TRAIN_WINDOWS_PER_TRACK = 20 # from the reference
-
-# for validation generators
-VAL_SEED = 167 # random
-VAL_WINDOWS_PER_TRACK = 5 # from reference
-VAL_STEPS = 10 # from reference
 
 # now for the cqt kernels
 SEMITONES_PER_OCTAVE = 12 # an octave is 12 semitones
@@ -70,8 +58,3 @@ LOG_EPSILON = 1e-10 # same as the reference repo
 
 # for the model and the harmonics list
 HARMONICS = [0.5] + list(range(1, N_HARMONICS)) # same as reference repo; 7 harmonics and 1 sub-harmonic
-
-# for the losses
-LABEL_SMOOTHING = 0.2 # from reference paper
-LOG_CLIP = 1e-7
-ONSET_POSITIVE_WEIGHT = 0.95 # from the paper; for Y_o; 

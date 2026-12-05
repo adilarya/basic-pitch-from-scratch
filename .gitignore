@@ -8,3 +8,6 @@ __pycache__/
 
 # ignore the target files
 /targets/
+
+# ignoring the runs
+/runs/
