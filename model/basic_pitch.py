@@ -22,7 +22,7 @@ def build_model() :
     # now to build the Y_p path; one big deviation, the paper's figure includes the layer
     # the released model omits it; the figure is followed, so the parameter count is 27,518 instead of 16,782
     x = tf.keras.layers.Conv2D(16, kernel_size=(5, 5), padding="same",
-                               kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"),
+                               kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"), # this is what the reference repo used
                                kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(h)
     x = tf.keras.layers.BatchNormalization()(x)
     x = tf.keras.layers.ReLU()(x)
