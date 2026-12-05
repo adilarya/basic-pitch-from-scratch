@@ -67,3 +67,6 @@ N_CQT_BINS = min(SEMITONES + math.ceil(SEMITONES_PER_OCTAVE * math.log2(N_HARMON
 
 # for the NormalizedLog layer
 LOG_EPSILON = 1e-10 # same as the reference repo
+
+# for the model and the harmonics list
+HARMONICS = [0.5] + list(range(1, N_HARMONICS)) # same as reference repo; 7 harmonics and 1 sub-harmonic
