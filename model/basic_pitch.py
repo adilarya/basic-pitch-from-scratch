@@ -9,7 +9,7 @@ from configs.constants import CLIP_SAMPLES, SAMPLE_RATE, BASE_FREQUENCY, N_CQT_B
 from model.cqt import CQT, NormalizedLog
 from model.harmonic_stack import HarmonicStacking
 
-def build_model() :
+def build_model(harmonic_stacking=True, supervise_contour=True) :
 
     # this is the CQT and Harmonic Stacking in the NMP architecture; from paper
     inputs = tf.keras.Input(shape=(CLIP_SAMPLES,))
@@ -17,7 +17,12 @@ def build_model() :
     x = NormalizedLog()(x)
     x = tf.keras.ops.expand_dims(x, axis=-1) # harmonic stacking requires (batch, _, _, 1)
     x = tf.keras.layers.BatchNormalization()(x) # same as the paper
-    h = HarmonicStacking(YP_BINS_PER_SEMITONE, HARMONICS, CONTOUR_GRID_TOTAL_BINS)(x) # stored as h because will need to be used twice
+    if harmonic_stacking :
+        h = HarmonicStacking(YP_BINS_PER_SEMITONE, HARMONICS, CONTOUR_GRID_TOTAL_BINS)(x) # stored as h because will need to be used twice
+    else :
+        h = HarmonicStacking(YP_BINS_PER_SEMITONE, [1], CONTOUR_GRID_TOTAL_BINS)(x)
+
+    outputs = {}
 
     # now to build the Y_p path; one big deviation, the paper's figure includes the layer
     # the released model omits it; the figure is followed, so the parameter count is 27,518 instead of 16,782
@@ -29,12 +34,16 @@ def build_model() :
     x = tf.keras.layers.Conv2D(8, kernel_size=(3, 39), padding="same",
                                kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"),
                                kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(x)
-    x = tf.keras.layers.BatchNormalization()(x)
-    x = tf.keras.layers.ReLU()(x)
-    Y_p_4D = tf.keras.layers.Conv2D(1, kernel_size=(5, 5), activation="sigmoid", padding="same",
-                               kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"),
-                               kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(x)
-    Y_p = tf.keras.ops.squeeze(Y_p_4D, axis=-1)
+    if supervise_contour :
+        x = tf.keras.layers.BatchNormalization()(x)
+        x = tf.keras.layers.ReLU()(x)
+        Y_p_4D = tf.keras.layers.Conv2D(1, kernel_size=(5, 5), activation="sigmoid", padding="same",
+                                        kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"),
+                                        kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(x)
+        Y_p = tf.keras.ops.squeeze(Y_p_4D, axis=-1)
+        outputs["Y_p"] = Y_p
+    else :
+        Y_p_4D = x
 
     # now building the Y_n path
     x = tf.keras.layers.Conv2D(32, kernel_size=(7, 7), strides=(1, 3), activation="relu", padding="same",
@@ -44,6 +53,7 @@ def build_model() :
                                kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"),
                                kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(x)
     Y_n = tf.keras.ops.squeeze(Y_n_4D, axis=-1)
+    outputs["Y_n"] = Y_n
 
     # lastly time for the Y_o branch; this takes h (harmonic stacking directly)
     x = tf.keras.layers.Conv2D(32, kernel_size=(5, 5), strides=(1, 3), padding="same",
@@ -56,5 +66,6 @@ def build_model() :
                                kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"),
                                kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(x)
     Y_o = tf.keras.ops.squeeze(Y_o_4D, axis=-1)
+    outputs["Y_o"] = Y_o
 
-    return tf.keras.Model(inputs, {"Y_p": Y_p, "Y_n": Y_n, "Y_o": Y_o})
+    return tf.keras.Model(inputs, outputs)
