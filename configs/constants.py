@@ -70,3 +70,8 @@ LOG_EPSILON = 1e-10 # same as the reference repo
 
 # for the model and the harmonics list
 HARMONICS = [0.5] + list(range(1, N_HARMONICS)) # same as reference repo; 7 harmonics and 1 sub-harmonic
+
+# for the losses
+LABEL_SMOOTHING = 0.2 # from reference paper
+LOG_CLIP = 1e-7
+ONSET_POSITIVE_WEIGHT = 0.95 # from the paper; for Y_o; 
