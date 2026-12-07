@@ -25,3 +25,4 @@ DATA_PARAMS = {"sampling_weights" : {"guitarset" : 2, # how often the datasets a
 CALLBACK_PARAMS = {"early_stopping_patience" : 25,
                    "lr_plateau_factor" : 0.5,
                    "lr_plateau_patience" : 10}
+EVAL_PARAMS = {"frame_hop" : 10} # in ms
