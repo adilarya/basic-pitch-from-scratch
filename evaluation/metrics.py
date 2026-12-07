@@ -43,7 +43,32 @@ def notes_to_frames(notes, end_time) :
     return times, freqs
 
 def frame_accuracy(ref_notes, pred_notes) :
-    pass
+    ref_intervals, _ = ref_notes
+    pred_intervals, _ = pred_notes
+
+    # calculating end_time; the max of ref_intervals and pred_intervals
+    if ref_intervals.size == 0 and pred_intervals.size == 0 :
+        end_time = 0
+    elif ref_intervals.size == 0 :
+        end_time = np.max(pred_intervals)
+    elif pred_intervals.size == 0 :
+        end_time = np.max(ref_intervals)
+    else :
+        end_time = np.max(pred_intervals) if np.max(pred_intervals) > np.max(ref_intervals) else np.max(ref_intervals)
+
+    # converting from notes to frames for the accuracy, since accuracy is in frames
+    ref_times, ref_freqs = notes_to_frames(ref_notes, end_time)
+    pred_times, pred_freqs = notes_to_frames(pred_notes, end_time)
+
+    frame_metrics = mir_eval.multipitch.metrics(ref_times, ref_freqs, pred_times, pred_freqs)
+    # in documentation, frame metrics is a tuple of many variables, so it's easier to just define
+    # the tuple and extract the accuracy metric (only thing needed)
+
+    return frame_metrics[2] # index of acc
 
 def evaluate_track(ref_notes, pred_notes) :
-    pass
+    scores = notes_score(ref_notes, pred_notes) # dictionary of precisions, recalls and F-score
+    accuracy = frame_accuracy(ref_notes, pred_notes)
+    scores["accuracy"] = accuracy
+
+    return scores
