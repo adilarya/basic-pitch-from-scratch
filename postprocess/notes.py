@@ -22,6 +22,8 @@ References:
 
 import numpy as np
 from scipy import signal 
+import librosa
+from configs.constants import SAMPLE_RATE, HOP_LENGTH
 
 def infer_onsets(Y_o, Y_n) : # step 1; essentially from Y_n if there are sharp jumps, 
     # even if Y_o is not spiking, it is considered an attack.
@@ -74,7 +76,86 @@ def find_onset_peaks(Y_o, onset_threshold) : # step 2; find where the notes star
 
 def track_note(Y_n, frame, pitch_bin, frame_threshold, tolerance, direction) : # walk along pitch_bin from frame
     # in the direction (up to tolerance frames below threshold) and return the last frame above it
-    pass
+    last_frame_above_thres = frame
+    last_frame_walked = frame
+    frames_below_thres = 0
+
+    current_frame = frame # think of this as idx
+    max_frame_idx = Y_n.shape[0] # to check bounds
+
+    while frames_below_thres < tolerance : # while there are sufficient frames above the threshold
+        if (-1 < current_frame + direction) and (current_frame + direction < max_frame_idx) : # and the index is within frame bounds
+            current_frame += direction # take a step in the specified direction; direction is +1 or -1
+            if Y_n[current_frame][pitch_bin] >= frame_threshold : # if it's above the threshold
+                last_frame_above_thres = current_frame # make the last frame above the threshold this
+                frames_below_thres = 0 # reset the counter
+            else :
+                frames_below_thres += 1 # otherwise add +1 to counter
+            last_frame_walked = current_frame # already walked this frame, so this is done regardless of the if/else statement
+        else :
+            break # if it's out of bounds, break
+
+    return last_frame_above_thres, last_frame_walked
 
 def output_to_notes(Y_o, Y_n, onset_threshold, frame_threshold, tolerance, min_note_length) : # the main loop
-    pass
+    Y_o = infer_onsets(Y_o, Y_n) # setting the new Y_o
+    frames, pitches = find_onset_peaks(Y_o, onset_threshold) # getting peak indices
+
+    # for the tracked notes, need to set it to 0 in Y_n
+    remaining_energy = np.copy(Y_n)
+
+    valid_notes = []
+
+    for f, p in zip(frames, pitches) : # the main loop
+        end, _ = track_note(remaining_energy, f, p, frame_threshold, tolerance, 1) # walking forward
+        end += 1
+        if end - f > min_note_length :
+            remaining_energy[f:end, p] = 0
+            if p + 1 < remaining_energy.shape[1] :
+                remaining_energy[f:end, p + 1] = 0
+            if p - 1 > -1 :
+                remaining_energy[f:end, p - 1] = 0
+            valid_notes.append((f, end, p, np.mean(Y_n[f:end, p])))
+
+    # now for the melodia trick
+    while np.max(remaining_energy) > frame_threshold :
+        flat_idx = np.argmax(remaining_energy)
+        f, p = np.unravel_index(flat_idx, remaining_energy.shape)
+        # walking both ways in case the first loop missed any notes
+        start, _ = track_note(remaining_energy, f, p, frame_threshold, tolerance, -1) # walking backwards to get the start
+        end, _ = track_note(remaining_energy, f, p, frame_threshold, tolerance, 1) # walking forward to get the end
+        end += 1
+
+        # need to zero out regardless, since otherwise it will get the same region
+        remaining_energy[start:end, p] = 0
+        if p + 1 < remaining_energy.shape[1] :
+            remaining_energy[start:end, p + 1] = 0
+        if p - 1 > -1 :
+            remaining_energy[start:end, p - 1] = 0
+
+        if end - start > min_note_length :
+            valid_notes.append((start, end, p, np.mean(Y_n[start:end, p])))
+    
+    return valid_notes
+
+def notes_to_intervals(notes) : # notes is (start, end, pitch, amplitude)
+    intervals = []
+    pitches = []
+
+    for note in notes :
+        start, end, pitch, _ = note
+        pitch += 21 # A0 is MIDI note 21; the bins cover A0 to C8
+        pitch_hz = librosa.midi_to_hz(pitch) 
+        onset = start * HOP_LENGTH / SAMPLE_RATE
+        offset = end * HOP_LENGTH / SAMPLE_RATE
+
+        intervals.append([onset, offset])
+        pitches.append(pitch_hz)
+
+    intervals = np.array(intervals)
+    pitches = np.array(pitches)
+
+    if len(intervals) == 0 :
+        intervals = np.empty((0, 2))
+
+    return intervals, pitches
