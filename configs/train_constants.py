@@ -25,4 +25,6 @@ DATA_PARAMS = {"sampling_weights" : {"guitarset" : 2, # how often the datasets a
 CALLBACK_PARAMS = {"early_stopping_patience" : 25,
                    "lr_plateau_factor" : 0.5,
                    "lr_plateau_patience" : 10}
-EVAL_PARAMS = {"frame_hop" : 10} # in ms
+EVAL_PARAMS = {"frame_hop" : 10, # in ms
+               "trim_per_side" : 15, # since need one note list for an entire audio track, need to trim to some extent 
+               "inference_batch" : 32} # saves timing on inference 
