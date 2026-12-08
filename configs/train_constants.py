@@ -27,4 +27,8 @@ CALLBACK_PARAMS = {"early_stopping_patience" : 25,
                    "lr_plateau_patience" : 10}
 EVAL_PARAMS = {"frame_hop" : 10, # in ms
                "trim_per_side" : 15, # since need one note list for an entire audio track, need to trim to some extent 
-               "inference_batch" : 32} # saves timing on inference 
+               "inference_batch" : 32, # saves timing on inference
+               "onset_threshold" : 0.5, # from the paper
+               "tolerance" : 11, # reference energy_tol in the reference repo
+               "min_note_length" : 11, # reference paper default
+               "frame_thresholds" : [i / 10 for i in range(1, 10)]} # range is my choice, paper tunes on t_n; same here
