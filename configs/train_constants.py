@@ -30,5 +30,8 @@ EVAL_PARAMS = {"frame_hop" : 10, # in ms
                "inference_batch" : 32, # saves timing on inference
                "onset_threshold" : 0.5, # from the paper
                "tolerance" : 11, # reference energy_tol in the reference repo
-               "min_note_length" : 11, # reference paper default
-               "frame_thresholds" : [i / 10 for i in range(1, 10)]} # range is my choice, paper tunes on t_n; same here
+               "min_note_length" : 11, # reference repo's default
+               "frame_thresholds" : [i / 10 for i in range(1, 10)], # range is my choice, paper tunes on t_n; same here
+               "slakh_test_subset" : 120, # follows the paper
+               "slakh_validation_subset" : 120, # own decision choice
+               "slakh_seed" : 90} 
