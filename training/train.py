@@ -19,7 +19,7 @@ import time
 import argparse
 
 # adding some params for basic smoke testing; costs nothing
-def train(run_name, harmonic_stacking=True, supervise_contour=True, epochs=TRAIN_PARAMS["epochs"], steps_per_epoch=TRAIN_PARAMS["steps_per_epoch"], batch_size=TRAIN_PARAMS["batch_size"]) :
+def train(run_name, harmonic_stacking=True, supervise_contour=True, epochs=TRAIN_PARAMS["epochs"], steps_per_epoch=TRAIN_PARAMS["steps_per_epoch"], batch_size=TRAIN_PARAMS["batch_size"], weighted_onset_loss=LOSS_PARAMS["weighted_onset_loss"]) :
     # intializing rng 
     tf.keras.utils.set_random_seed(TRAIN_PARAMS["train_seed"]) 
     rng = np.random.default_rng(TRAIN_PARAMS["train_seed"])
@@ -47,7 +47,8 @@ def train(run_name, harmonic_stacking=True, supervise_contour=True, epochs=TRAIN
     run_info["train"]["epochs"] = epochs 
     run_info["train"]["steps_per_epoch"] = steps_per_epoch
     run_info["train"]["batch_size"] = batch_size
-    run_info["loss"] = LOSS_PARAMS
+    run_info["loss"] = copy.deepcopy(LOSS_PARAMS)
+    run_info["loss"]["weighted_onset_loss"] = weighted_onset_loss
     run_info["data"] = DATA_PARAMS
     run_info["callback"] = CALLBACK_PARAMS
     run_info["metadata"] = metadata_info
@@ -77,7 +78,7 @@ def train(run_name, harmonic_stacking=True, supervise_contour=True, epochs=TRAIN
 
     # now that the datasets are complete, it's time to initialize the model
     model = build_model(harmonic_stacking, supervise_contour)
-    loss = build_losses(supervise_contour)
+    loss = build_losses(supervise_contour, weighted_onset_loss)
     optimizer = tf.keras.optimizers.Adam(learning_rate=TRAIN_PARAMS["learning_rate"])
     model.compile(optimizer=optimizer, loss=loss)
 
@@ -133,6 +134,7 @@ def main() :
     parser.add_argument("run_name", type=str, help="Name of the run")
     parser.add_argument("--harmonic_stacking", action=argparse.BooleanOptionalAction, default=True, help="Harmonic Stacking toggle")
     parser.add_argument("--supervise_contour", action=argparse.BooleanOptionalAction, default=True, help="Y_p supervision toggle")
+    parser.add_argument("--weighted_onset_loss", action=argparse.BooleanOptionalAction, default=LOSS_PARAMS["weighted_onset_loss"], help="Whether to toggle on or off")
     parser.add_argument("--epochs", type=int, default=TRAIN_PARAMS["epochs"], help="Number of epochs to train the model")
     parser.add_argument("--steps_per_epoch", type=int, default=TRAIN_PARAMS["steps_per_epoch"], help="Steps per epoch")
     parser.add_argument("--batch_size", type=int, default=TRAIN_PARAMS["batch_size"], help="Batch size per step")
@@ -143,7 +145,8 @@ def main() :
           args.supervise_contour,
           args.epochs,
           args.steps_per_epoch,
-          args.batch_size)
+          args.batch_size, 
+          args.weighted_onset_loss)
 
 if __name__ == "__main__" :
     main()

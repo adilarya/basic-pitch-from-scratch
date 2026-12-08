@@ -13,6 +13,7 @@ TRAIN_PARAMS = {"epochs" : 500,
                 "validation_seed" : 167} # random
 LOSS_PARAMS = {"label_smoothing" : 0.2, # from reference paper
                "onset_positive_weight" : 0.95, # from the paper; for Y_o
+               "weighted_onset_loss" : True, # keeps the speciifc weighting for Y_o; its a flag
                "log_clip" : 1e-7}
 DATA_PARAMS = {"sampling_weights" : {"guitarset" : 2, # how often the datasets are chosen; from reference
                                      "maestro" : 5,

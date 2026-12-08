@@ -25,10 +25,14 @@ def weighted_onset_bce(y_true, y_pred) :
     # now getitng the weighted average
     return LOSS_PARAMS["onset_positive_weight"] * p_mean + (1 - LOSS_PARAMS["onset_positive_weight"]) * n_mean
 
-def build_losses(supervise_contour=True) :
+def build_losses(supervise_contour=True, weighted_onset_loss=LOSS_PARAMS["weighted_onset_loss"]) :
     losses = {}
     losses["Y_n"] = transcription_bce
-    losses["Y_o"] = weighted_onset_bce
+
+    if weighted_onset_loss :
+        losses["Y_o"] = weighted_onset_bce
+    else :
+        losses["Y_o"] = transcription_bce
     
     if supervise_contour :
         losses["Y_p"] = transcription_bce
