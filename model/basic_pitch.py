@@ -9,7 +9,7 @@ from configs.constants import CLIP_SAMPLES, SAMPLE_RATE, BASE_FREQUENCY, N_CQT_B
 from model.cqt import CQT, NormalizedLog
 from model.harmonic_stack import HarmonicStacking
 
-def build_model(harmonic_stacking=True, supervise_contour=True) :
+def build_model(harmonic_stacking=True, supervise_contour=True, contour_conv=True) :
 
     # this is the CQT and Harmonic Stacking in the NMP architecture; from paper
     inputs = tf.keras.Input(shape=(CLIP_SAMPLES,))
@@ -24,16 +24,20 @@ def build_model(harmonic_stacking=True, supervise_contour=True) :
 
     outputs = {}
 
-    # now to build the Y_p path; one big deviation, the paper's figure includes the layer
-    # the released model omits it; the figure is followed, so the parameter count is 27,518 instead of 16,782
-    x = tf.keras.layers.Conv2D(16, kernel_size=(5, 5), padding="same",
-                               kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"), # this is what the reference repo used
-                               kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(h)
-    x = tf.keras.layers.BatchNormalization()(x)
-    x = tf.keras.layers.ReLU()(x)
-    x = tf.keras.layers.Conv2D(8, kernel_size=(3, 39), padding="same",
-                               kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"),
-                               kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(x)
+    # now to build the Y_p path; there is a toggle for the reference repo's version, and the original paper's architecture
+    if contour_conv :
+        x = tf.keras.layers.Conv2D(16, kernel_size=(5, 5), padding="same",
+                                kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"), # this is what the reference repo used
+                                kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(h)
+        x = tf.keras.layers.BatchNormalization()(x)
+        x = tf.keras.layers.ReLU()(x)
+        x = tf.keras.layers.Conv2D(8, kernel_size=(3, 39), padding="same",
+                                   kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"),
+                                   kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(x)
+    else :
+        x = tf.keras.layers.Conv2D(8, kernel_size=(3, 39), padding="same",
+                                   kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"),
+                                   kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(h)
     if supervise_contour :
         x = tf.keras.layers.BatchNormalization()(x)
         x = tf.keras.layers.ReLU()(x)

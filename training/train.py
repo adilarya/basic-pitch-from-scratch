@@ -19,7 +19,7 @@ import time
 import argparse
 
 # adding some params for basic smoke testing; costs nothing
-def train(run_name, harmonic_stacking=True, supervise_contour=True, epochs=TRAIN_PARAMS["epochs"], steps_per_epoch=TRAIN_PARAMS["steps_per_epoch"], batch_size=TRAIN_PARAMS["batch_size"], weighted_onset_loss=LOSS_PARAMS["weighted_onset_loss"]) :
+def train(run_name, harmonic_stacking=True, supervise_contour=True, epochs=TRAIN_PARAMS["epochs"], steps_per_epoch=TRAIN_PARAMS["steps_per_epoch"], batch_size=TRAIN_PARAMS["batch_size"], weighted_onset_loss=LOSS_PARAMS["weighted_onset_loss"], contour_conv=True) :
     # intializing rng 
     tf.keras.utils.set_random_seed(TRAIN_PARAMS["train_seed"]) 
     rng = np.random.default_rng(TRAIN_PARAMS["train_seed"])
@@ -36,6 +36,7 @@ def train(run_name, harmonic_stacking=True, supervise_contour=True, epochs=TRAIN
     model_info = {}
     model_info["harmonic_stacking"] = harmonic_stacking
     model_info["supervise_contour"] = supervise_contour
+    model_info["contour_conv"] = contour_conv
 
     metadata_info = {}
     metadata_info["run_name"] = run_name
@@ -77,7 +78,7 @@ def train(run_name, harmonic_stacking=True, supervise_contour=True, epochs=TRAIN
         validation_dataset = validation_dataset.map(drop_contour_target)
 
     # now that the datasets are complete, it's time to initialize the model
-    model = build_model(harmonic_stacking, supervise_contour)
+    model = build_model(harmonic_stacking, supervise_contour, contour_conv)
     loss = build_losses(supervise_contour, weighted_onset_loss)
     optimizer = tf.keras.optimizers.Adam(learning_rate=TRAIN_PARAMS["learning_rate"])
     model.compile(optimizer=optimizer, loss=loss)
@@ -135,6 +136,7 @@ def main() :
     parser.add_argument("--harmonic_stacking", action=argparse.BooleanOptionalAction, default=True, help="Harmonic Stacking toggle")
     parser.add_argument("--supervise_contour", action=argparse.BooleanOptionalAction, default=True, help="Y_p supervision toggle")
     parser.add_argument("--weighted_onset_loss", action=argparse.BooleanOptionalAction, default=LOSS_PARAMS["weighted_onset_loss"], help="Whether to toggle on or off")
+    parser.add_argument("--contour_conv", action=argparse.BooleanOptionalAction, default=True, help="Toggle for adding an additional conv for contour")
     parser.add_argument("--epochs", type=int, default=TRAIN_PARAMS["epochs"], help="Number of epochs to train the model")
     parser.add_argument("--steps_per_epoch", type=int, default=TRAIN_PARAMS["steps_per_epoch"], help="Steps per epoch")
     parser.add_argument("--batch_size", type=int, default=TRAIN_PARAMS["batch_size"], help="Batch size per step")
@@ -146,7 +148,8 @@ def main() :
           args.epochs,
           args.steps_per_epoch,
           args.batch_size, 
-          args.weighted_onset_loss)
+          args.weighted_onset_loss,
+          args.contour_conv)
 
 if __name__ == "__main__" :
     main()
