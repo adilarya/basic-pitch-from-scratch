@@ -27,15 +27,14 @@ def load_checkpoint(run_name) :
 
     harmonic_stacking = config["model"]["harmonic_stacking"]
     supervise_contour = config["model"]["supervise_contour"]
-    try :
-        contour_conv = config["model"]["contour_conv"]
-    except KeyError :
-        contour_conv = True
+    contour_conv = config["model"].get("contour_conv", True)
+    attention = config["model"].get("attention", False)
 
     # building the model
     model = build_model(harmonic_stacking=harmonic_stacking, 
                         supervise_contour=supervise_contour,
-                        contour_conv=contour_conv)
+                        contour_conv=contour_conv,
+                        attention=attention)
 
     # loading the weights
     weights_home = os.path.join(run_home, "best.weights.h5")

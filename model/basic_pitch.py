@@ -8,8 +8,9 @@ import tensorflow as tf
 from configs.constants import CLIP_SAMPLES, SAMPLE_RATE, BASE_FREQUENCY, N_CQT_BINS, BINS_PER_OCTAVE, HOP_LENGTH, YP_BINS_PER_SEMITONE, HARMONICS, CONTOUR_GRID_TOTAL_BINS
 from model.cqt import CQT, NormalizedLog
 from model.harmonic_stack import HarmonicStacking
+from model.attention import PositionalEmbedding, EncoderBlock
 
-def build_model(harmonic_stacking=True, supervise_contour=True, contour_conv=True) :
+def build_model(harmonic_stacking=True, supervise_contour=True, contour_conv=True, attention=False) :
 
     # this is the CQT and Harmonic Stacking in the NMP architecture; from paper
     inputs = tf.keras.Input(shape=(CLIP_SAMPLES,))
@@ -27,8 +28,8 @@ def build_model(harmonic_stacking=True, supervise_contour=True, contour_conv=Tru
     # now to build the Y_p path; there is a toggle for the reference repo's version, and the original paper's architecture
     if contour_conv :
         x = tf.keras.layers.Conv2D(16, kernel_size=(5, 5), padding="same",
-                                kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"), # this is what the reference repo used
-                                kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(h)
+                                   kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"), # this is what the reference repo used
+                                   kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(h)
         x = tf.keras.layers.BatchNormalization()(x)
         x = tf.keras.layers.ReLU()(x)
         x = tf.keras.layers.Conv2D(8, kernel_size=(3, 39), padding="same",
@@ -53,9 +54,25 @@ def build_model(harmonic_stacking=True, supervise_contour=True, contour_conv=Tru
     x = tf.keras.layers.Conv2D(32, kernel_size=(7, 7), strides=(1, 3), activation="relu", padding="same",
                                kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"),
                                kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(Y_p_4D)
-    Y_n_4D = tf.keras.layers.Conv2D(1, kernel_size=(7, 3), activation="sigmoid", padding="same",
-                               kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"),
-                               kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(x)
+    if attention : # adding the experimental extension
+        a = tf.keras.layers.Conv2D(4, kernel_size=(1, 1), padding="same")(x)
+        a = tf.keras.layers.Reshape((a.shape[1], a.shape[2] * a.shape[3]))(a)
+        a = tf.keras.layers.Dense(32)(a)
+        a = PositionalEmbedding()(a)
+        a = EncoderBlock(32, 4, 128)(a)
+        a = tf.keras.layers.Dense(88, kernel_initializer="zeros")(a)
+        a = tf.keras.layers.Reshape((a.shape[1], a.shape[2], 1))(a)
+
+    if attention :
+        Y_n_4D = tf.keras.layers.Conv2D(1, kernel_size=(7, 3), padding="same",
+                                        kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"),
+                                        kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(x)
+        Y_n_4D = tf.keras.layers.Add()([Y_n_4D, a])
+        Y_n_4D = tf.keras.layers.Activation("sigmoid")(Y_n_4D)
+    else :
+        Y_n_4D = tf.keras.layers.Conv2D(1, kernel_size=(7, 3), activation="sigmoid", padding="same",
+                                        kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"),
+                                        kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(x)
     Y_n = tf.keras.ops.squeeze(Y_n_4D, axis=-1)
     outputs["Y_n"] = Y_n
 
@@ -67,8 +84,8 @@ def build_model(harmonic_stacking=True, supervise_contour=True, contour_conv=Tru
     x = tf.keras.layers.ReLU()(x)
     x = tf.keras.layers.Concatenate(axis=-1)([x, Y_n_4D])
     Y_o_4D = tf.keras.layers.Conv2D(1, kernel_size=(3, 3), activation="sigmoid", padding="same",
-                               kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"),
-                               kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(x)
+                                    kernel_initializer=tf.keras.initializers.VarianceScaling(scale=2.0, mode="fan_avg", distribution="uniform"),
+                                    kernel_constraint=tf.keras.constraints.UnitNorm(axis=[0, 1, 2]))(x)
     Y_o = tf.keras.ops.squeeze(Y_o_4D, axis=-1)
     outputs["Y_o"] = Y_o
 
