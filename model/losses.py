@@ -9,7 +9,7 @@ from configs.train_constants import LOSS_PARAMS
 
 def transcription_bce(y_true, y_pred) :
     return tf.keras.losses.binary_crossentropy(y_true, y_pred, label_smoothing=LOSS_PARAMS["label_smoothing"]) # from the reference repo
-    # label smoothing is so that the model isn't being punished for being confidently wrong
+    # label smoothing penalises overconfident answers by pulling targets to 0.1/0.9
 
 def weighted_onset_bce(y_true, y_pred) :
     p_mask = tf.cast((y_true == 1), dtype=tf.float32) # will be multiplied by the per cell BCE, so must be float32

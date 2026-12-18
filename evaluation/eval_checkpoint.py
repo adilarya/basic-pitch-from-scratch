@@ -21,7 +21,7 @@ import mirdata
 def load_checkpoint(run_name) : 
     run_home = os.path.join(RUNS_HOME, run_name) 
 
-    # reading the config.json to see some aspects of model architecture; harmonic_stacking, supervise_contour
+    # reading the config.json to see some aspects of model architecture; harmonic_stacking, supervise_contour, and contour_conv
     with open(os.path.join(run_home, "config.json"), "r", encoding="utf-8") as f :
         config = json.load(f)
 
@@ -211,7 +211,7 @@ def main() :
 
     model = load_checkpoint(args.run_name) # loading the weights
 
-    validation_per_dataset = {} # getting the best t_n on the average of the 
+    validation_per_dataset = {} # getting the best t_n on the average
     stored_ds = {}
 
     # the dictionary to dump the data to
