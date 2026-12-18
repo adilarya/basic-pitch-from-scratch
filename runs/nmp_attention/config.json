@@ -1,0 +1,43 @@
+{
+  "model": {
+    "harmonic_stacking": true,
+    "supervise_contour": true,
+    "contour_conv": true,
+    "attention": true
+  },
+  "train": {
+    "epochs": 500,
+    "steps_per_epoch": 100,
+    "batch_size": 16,
+    "learning_rate": 0.001,
+    "train_seed": 67,
+    "validation_seed": 167
+  },
+  "loss": {
+    "label_smoothing": 0.2,
+    "onset_positive_weight": 0.95,
+    "weighted_onset_loss": false,
+    "log_clip": 1e-07
+  },
+  "data": {
+    "sampling_weights": {
+      "guitarset": 2,
+      "maestro": 5,
+      "slakh": 2
+    },
+    "train_windows_per_track": 20,
+    "validation_windows_per_track": 5,
+    "shuffle_buffer": 1000,
+    "second_shuffle_buffer": 100,
+    "validation_steps": 10
+  },
+  "callback": {
+    "early_stopping_patience": 25,
+    "lr_plateau_factor": 0.5,
+    "lr_plateau_patience": 10
+  },
+  "metadata": {
+    "run_name": "nmp_attention",
+    "datetime": "2026-12-09 00:22:24"
+  }
+}

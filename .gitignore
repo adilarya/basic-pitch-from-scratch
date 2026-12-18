@@ -9,5 +9,6 @@ __pycache__/
 # ignore the target files
 /targets/
 
-# ignoring the runs
-/runs/
+# ignoring the run logs
+/runs/*.log
+/runs/*/*.log
