@@ -10,6 +10,10 @@ References:
         https://www.ee.columbia.edu/~dpwe/papers/Brown91-cqt.pdf
     B. Blankertz, "The Constant Q Transform".
         https://doc.ml.tu-berlin.de/bbci/material/publications/Bla_constQ.pdf
+    K. W. Cheuk, H. Anderson, K. Agres, D. Herremans, "nnAudio: An on-the-fly GPU Audio to Spectrogram Conversion Toolbox Using 1D Convolutional Neural Networks", IEEE Access, 2020.
+        https://arxiv.org/abs/1912.12055
+    Spotify basic-pitch repository, basic_pitch/layers/nnaudio.py (kernel normalization) and basic_pitch/layers/signal.py (NormalizedLog).
+        https://github.com/spotify/basic-pitch
 '''
 
 import numpy as np
