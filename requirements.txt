@@ -1,4 +1,5 @@
 keras==3.16.0
+pandas==3.1.2
 librosa==0.11.0
 matplotlib==3.11.2
 mir_eval==0.8.2
