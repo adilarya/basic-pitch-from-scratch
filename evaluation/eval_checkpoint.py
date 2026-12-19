@@ -29,7 +29,7 @@ import mirdata
 def load_checkpoint(run_name) : 
     run_home = os.path.join(RUNS_HOME, run_name) 
 
-    # reading the config.json to see some aspects of model architecture; harmonic_stacking, supervise_contour, and contour_conv
+    # reading the config.json to see some aspects of model architecture; harmonic_stacking, supervise_contour, contour_conv, and attention
     with open(os.path.join(run_home, "config.json"), "r", encoding="utf-8") as f :
         config = json.load(f)
 
@@ -215,7 +215,8 @@ def main() :
     args = parser.parse_args() 
 
     if os.path.exists(os.path.join(RUNS_HOME, args.run_name, "eval_results.json")) :
-        raise FileExistsError(f"Evaluation has already been done for {args.run_name}")
+        print(f"The evaluation for this run has already been done. Skipping {args.run_name}.")
+        return 
 
     model = load_checkpoint(args.run_name) # loading the weights
 

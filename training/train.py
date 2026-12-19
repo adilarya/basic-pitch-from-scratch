@@ -37,7 +37,8 @@ def train(run_name, harmonic_stacking=True, supervise_contour=True, epochs=TRAIN
     # creating the designated run folder
     run_home = os.path.join(RUNS_HOME, run_name)
     if os.path.exists(run_home) :
-        raise FileExistsError("This run_name already exists. Either choose a new name or rename the old run.")
+        print(f"This run already exists. Skipping {run_name}. To retrain, delete the folder at {os.path.abspath(run_home)}")
+        return
     os.makedirs(run_home)
 
     # storing run specific information into a folder (for analyzing data)
