@@ -83,6 +83,7 @@ def track_note(Y_n, frame, pitch_bin, frame_threshold, tolerance, direction) : #
     current_frame = frame # think of this as idx
     max_frame_idx = Y_n.shape[0] # to check bounds
 
+    # this walks through the full frame range [0, n-1]; the reference stops one frame short at each end
     while frames_below_thres < tolerance : # while there are sufficient frames above the threshold
         if (-1 < current_frame + direction) and (current_frame + direction < max_frame_idx) : # and the index is within frame bounds
             current_frame += direction # take a step in the specified direction; direction is +1 or -1
